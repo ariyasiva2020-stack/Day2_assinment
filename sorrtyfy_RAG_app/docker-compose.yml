@@ -1,0 +1,40 @@
+
+services:
+
+  # Backend - FastAPI
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+
+    container_name: spotify-rag-backend
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+
+    volumes:
+      - ./data:/app/data
+      - ./faiss_index:/app/faiss_index
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Frontend - Streamlit
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+
+    container_name: spotify-rag-frontend
+
+    ports:
+      - "8501:8501"
+
+    environment:
+      - API_URL=http://backend:8000
+
+    depends_on:
+      - backend
